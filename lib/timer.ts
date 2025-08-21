@@ -1,27 +1,26 @@
-// lib/timer.ts
-
 export type TimerState = {
   secondsLeft: number;
   isRunning: boolean;
 };
 
-export const DEFAULT_SECONDS = 1500; // 25 minutes
+export const DEFAULT_SECONDS = 25 * 60; // 25 minutes
 
-// Format seconds -> mm:ss
-export function formatTime(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+export function formatTime(totalSeconds: number): string {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(s).padStart(2, "0");
+  return `${mm}:${ss}`;
 }
 
-// Advance the timer by one second
+// Keep logic plain with a single early exit where possible
 export function tick(state: TimerState): TimerState {
-  if (!state.isRunning) return state;
-
-  if (state.secondsLeft > 1) {
-    return { ...state, secondsLeft: state.secondsLeft - 1 };
+  if (!state.isRunning) {
+    return state;
   }
-
-  // when reaching 0, stop the timer
-  return { secondsLeft: 0, isRunning: false };
+  const next = state.secondsLeft - 1;
+  if (next <= 0) {
+    return { secondsLeft: 0, isRunning: false };
+  }
+  return { secondsLeft: next, isRunning: true };
 }
